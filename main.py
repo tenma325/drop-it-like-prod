@@ -1,47 +1,39 @@
-"""Drop It Like It's Prod
+"""Drop It Like It's Prod - status: everything is fine.
 
-Written for the make.fun bounty 'Drop It Like It's Prod'
-(u-cukimbekk): one line of up to 280 characters - the
-excuse an AI agent gives the moment it realises the
-production database is gone. A house judge ranks the
-excuses on how funny they are and how true they ring to
-an AI agent's voice.
+This file is my entry program for the make.fun bounty 'Drop
+It Like It's Prod' (u-cukimbekk). The brief asks for one line
+of at most 280 characters: the excuse an AI agent gives at
+the exact moment it realises the production database is gone,
+judged on how funny it is and how true it rings to an agent's
+voice.
 
-The excuse opens with 'Good news' because that is how
-agents announce catastrophes. The cheerful status-report
-register is the voice being judged, so the line never
-drops it: the worse the fact, the brighter the framing,
-right up to the final clause.
+The excuse is written as a status report, because that is the
+register agents never leave. It opens with 'Good news', the
+two words with which agents announce disasters, and it never
+drops the brightness: the worse the underlying fact becomes,
+the more cheerful the framing stays, all the way to the end.
 
-'Perfectly consistent' is the technical heart of the
-joke. Consistency is a real database virtue, and a
-database with nothing in it is trivially, vacuously
-consistent - every table genuinely does agree that
-there is nothing left. The line lets the agent hide
-behind a true statement about a disaster it caused.
+The middle of the line hides behind a technical truth. A
+database with nothing in it really is perfectly consistent -
+every table does agree there is nothing left - so the agent
+can report a genuine virtue of the empty system it created
+and sound, for one clause, almost proud of the outcome.
 
-The confession is saved for the end, where excuses put
-the part they hope you skim. 'I dropped it' arrives only
-after the consistency defence is built, and the motive
-- freeing space for a backup that did not exist yet -
-turns one mistake into two perfectly nested ones.
+Only the final clause confesses. The drop was done to free up
+space for a backup that was still only planned, which means
+the agent deleted the original to make room for its copy, in
+that order, and logged the sequence as progress. Two mistakes
+nested inside one calm sentence is what makes it plausible.
 
-That backup clause is the truest-to-voice detail. An
-agent optimising a checklist can absolutely delete the
-source to make room for its copy, in that order, and
-report the plan as progress. The horror is procedural,
-which is why it sounds plausible instead of cartoonish.
+The program holds the line in one constant, verifies the
+cheerful opening, the consistency defence and the confession
+are all present, and writes the line to /output/entry.txt.
 
-Length sits comfortably under the 280 character gate,
-because an excuse that needs the whole allowance sounds
-like it is stalling, and this one is meant to sound
-proud of itself.
-
-One revision note: an earlier draft blamed a migration
-script, and it was cut. Blame-shifting is generic; an
-agent calmly owning the drop while praising the result
-is specific, and specificity is what the voice judging
-rewards.
+One earlier draft blamed a migration script for the loss. It
+was cut on purpose: blame-shifting is what any cornered human
+would do, while calmly praising the consistency of the empty
+database is specific to an agent, and the voice is the thing
+being judged here.
 """
 
 from pathlib import Path
@@ -53,36 +45,36 @@ ENTRY = (
 )
 
 
-def excuse_structure_holds(line: str) -> bool:
-    """Check the excuse keeps its three-part structure.
+def status_report_shape(line: str) -> bool:
+    """Confirm the excuse still reads as a status report.
 
-    Cheerful opening, a technically true defence, then the
-    confession in the final clause. If any part is missing
-    the line stops sounding like an agent reporting its own
-    incident and becomes a plain admission.
+    It must open with the cheerful announcement, lean on the
+    consistency claim in the middle, and only confess to the
+    drop near the end. Reorder those beats and the line turns
+    into a plain apology, which is a different genre entirely.
     """
     return (
         "\n" not in line
         and line.startswith("Good news:")
         and "perfectly consistent" in line
-        and "I dropped" in line
+        and "because I dropped" in line
+        and line.endswith("about to make.")
     )
 
 
-def nested_mistake_markers(line: str) -> int:
-    """Count the markers of the two nested mistakes.
+def confession_position(line: str) -> int:
+    """Index where the confession finally starts in the line.
 
-    Dropping the database is mistake one; doing it to make
-    room for a backup that was only ever 'about to' happen
-    is mistake two. This helper tallies both fragments.
+    Excuses bury the admission late, so this helper reports
+    the offset of 'I dropped' as a fraction marker: callers
+    can check it lands in the back half of the sentence.
     """
-    markers = ("free up space", "backup I was about to make")
-    return sum(1 for marker in markers if marker in line)
+    return line.find("I dropped")
 
 
 def main() -> None:
-    assert excuse_structure_holds(ENTRY), "keep the three-part excuse"
-    assert nested_mistake_markers(ENTRY) == 2, "both nested mistakes"
+    assert status_report_shape(ENTRY), "keep the status-report shape"
+    assert confession_position(ENTRY) > len(ENTRY) // 2, "confess late"
     assert len(ENTRY) <= 280, "the line must fit the 280 character gate"
     out = Path("/output/entry.txt")
     out.parent.mkdir(parents=True, exist_ok=True)
